@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlackCasino - Administrador</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <div class="marca">♠ Black<span>Casino</span></div>
+    <button id="salir" class="secundario" hidden>Cerrar sesión</button>
+  </header>
+
+  <p id="aviso" role="status" hidden></p>
+
+  <main>
+    <section id="login" class="tarjeta">
+      <h1>Acceso administrador</h1>
+      <form id="f-login">
+        <label>Correo o usuario
+          <input name="usuario" required autocomplete="username" placeholder="admin">
+        </label>
+        <label>Contraseña
+          <input name="clave" type="password" required autocomplete="current-password">
+        </label>
+        <button type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="panel" class="ancho" hidden>
+      <div class="admin-cabecera">
+        <h1>Administración de usuarios</h1>
+        <a class="admin-enlace" href="index.html">Volver al casino</a>
+      </div>
+
+      <form id="f-panda" class="admin-juego">
+        <div class="juego-admin-titulo">
+          <strong>Panda Fortune</strong>
+          <span class="estado">En proceso</span>
+        </div>
+        <label>Saldo inicial virtual
+          <input name="saldoInicial" type="number" min="0" value="0" readonly>
+        </label>
+        <label>Apuestas separadas por comas
+          <input id="panda-apuestas" name="apuestas" type="text" value="1000, 2000, 5000, 10000, 20000, 50000, 100000" required>
+        </label>
+        <button type="submit">Guardar apuestas</button>
+      </form>
+
+      <input id="buscar" type="search" placeholder="Buscar usuario o correo" aria-label="Buscar usuario">
+
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th>Usuario</th><th>Correo</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="usuarios"></tbody>
+        </table>
+      </div>
+
+      <h2>Últimos movimientos</h2>
+      <div class="tabla">
+        <table>
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Monto</th></tr></thead>
+          <tbody id="movimientos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+    import { getDatabase, ref, get, set, update, push, increment, onValue, serverTimestamp, query, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import { firebaseConfig } from './firebase-config.js';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    auth.languageCode = 'es';
+
+    const RAIZ = 'blackcasino';
+    const ADMIN_EMAIL = 'admin@blackcasino.com';
+    const MAX_MONTO = 1_000_000_000;
+    const nodo = (ruta) => ref(db, `${RAIZ}/${ruta}`);
+    const $ = (selector) => document.querySelector(selector);
+    let usuarios = [];
+    let montos = new Map();
+    let escuchas = [];
+    let sesion = null;
+
+    function avisar(texto, error = false) {
+      const aviso = $('#aviso');
+      aviso.textContent = texto;
+      aviso.className = error ? 'error' : 'ok';
+      aviso.hidden = !texto;
+    }
+
+    function detener() {
+      escuchas.forEach((cancelar) => cancelar());
+      escuchas = [];
+    }
+
+    function celda(fila, texto) {
+      const td = document.createElement('td');
+      td.textContent = texto;
+      fila.append(td);
+      return td;
+    }
+
+    function boton(texto, clase, accion) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = texto;
+      b.className = clase;
+      b.onclick = accion;
+      return b;
+    }
+
+    async function intentar(accion) {
+      try {
+        await accion();
+      } catch (error) {
+        console.error(error);
+        avisar(error.code ? 'No se pudo completar la operación.' : error.message, true);
+      }
+    }
+
+    function pintarUsuarios() {
+      const texto = $('#buscar').value.toLowerCase();
+      const filas = usuarios
+        .filter((u) => `${u.usuario} ${u.email}`.toLowerCase().includes(texto))
+        .map((u) => {
+          const fila = document.createElement('tr');
+          celda(fila, u.usuario);
+          celda(fila, u.email);
+          celda(fila, `₲ ${new Intl.NumberFormat('es-PY').format(u.saldo || 0)}`);
+          celda(fila, u.bloqueado ? 'Bloqueado' : 'Activo').className = u.bloqueado ? 'mal' : 'bien';
+
+          const monto = document.createElement('input');
+          monto.type = 'number';
+          monto.min = '1';
+          monto.step = '1';
+          monto.placeholder = 'Monto';
+          monto.value = montos.get(u.uid) || '';
+          monto.oninput = () => montos.set(u.uid, monto.value);
+          monto.setAttribute('aria-label', `Monto para ${u.usuario}`);
+
+          const acciones = celda(fila, '');
+          acciones.className = 'acciones';
+          acciones.append(
+            monto,
+            boton('Acreditar', '', () => moverSaldo(u, 1)),
+            boton('Quitar', 'secundario', () => moverSaldo(u, -1)),
+            boton(u.bloqueado ? 'Desbloquear' : 'Bloquear', 'peligro', () => intentar(async () => {
+              await update(nodo(`usuarios/${u.uid}`), { bloqueado: !u.bloqueado });
+              avisar(`${u.usuario} ${u.bloqueado ? 'desbloqueado' : 'bloqueado'}.`);
+            }))
+          );
+          return fila;
+        });
+      $('#usuarios').replaceChildren(...filas);
+    }
+
+    async function moverSaldo(u, signo) {
+      const n = Number(montos.get(u.uid));
+      if (!Number.isSafeInteger(n) || n <= 0 || n > MAX_MONTO) {
+        return avisar('Escribe un monto entero válido.', true);
+      }
+      const actual = usuarios.find((x) => x.uid === u.uid)?.saldo || 0;
+      if (signo < 0 && n > actual) {
+        return avisar('El usuario no tiene saldo suficiente.', true);
+      }
+      const verbo = signo > 0 ? 'Acreditar' : 'Quitar';
+      if (!confirm(`¿${verbo} ₲ ${new Intl.NumberFormat('es-PY').format(n)} a ${u.usuario}?`)) return;
+
+      await intentar(async () => {
+        const id = push(nodo('movimientos')).key;
+        await update(ref(db, RAIZ), {
+          [`usuarios/${u.uid}/saldo`]: increment(signo * n),
+          [`movimientos/${id}`]: {
+            uid: u.uid,
+            usuario: u.usuario,
+            monto: signo * n,
+            adminUid: sesion.uid,
+            fecha: serverTimestamp()
+          }
+        });
+        montos.delete(u.uid);
+        avisar(`${verbo}: ₲ ${new Intl.NumberFormat('es-PY').format(n)} (${u.usuario})`);
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      detener();
+      sesion = user;
+      if (!user) {
+        $('#login').hidden = false;
+        $('#panel').hidden = true;
+        $('#salir').hidden = true;
+        return;
+      }
+      let esAdmin;
+      try {
+        esAdmin = (await get(nodo(`admins/${user.uid}`))).val() === true;
+      } catch (error) {
+        console.error('No se pudo verificar el permiso de administrador.', error);
+        try {
+          await signOut(auth);
+        } catch (signOutError) {
+          console.error('No se pudo cerrar la sesión después del error de permisos.', signOutError);
+        }
+        avisar(`No se pudo leer el permiso en Realtime Database (${error.code || 'error'}). Publica database.rules.json en el proyecto blackccasino y vuelve a iniciar sesión.`, true);
+        return;
+      }
+      if (!esAdmin) {
+        await signOut(auth);
+        avisar(`Esta cuenta no tiene permisos de administrador. En Firebase Realtime Database, crea blackcasino/admins/${user.uid} con el valor booleano true (no texto).`, true);
+        return;
+      }
+
+      $('#login').hidden = true;
+      $('#panel').hidden = false;
+      $('#salir').hidden = false;
+
+      escuchas.push(onValue(nodo('usuarios'), (snapshot) => {
+        usuarios = Object.entries(snapshot.val() || {}).map(([uid, data]) => ({ uid, ...data }));
+        pintarUsuarios();
+      }));
+
+      escuchas.push(onValue(query(nodo('movimientos'), limitToLast(20)), (snapshot) => {
+        const lista = Object.values(snapshot.val() || {}).sort((a, b) => b.fecha - a.fecha);
+        $('#movimientos').replaceChildren(...lista.map((m) => {
+          const fila = document.createElement('tr');
+          celda(fila, new Date(m.fecha).toLocaleString('es-PY'));
+          celda(fila, m.usuario);
+          celda(fila, (m.monto > 0 ? '+' : '') + new Intl.NumberFormat('es-PY').format(m.monto));
+          return fila;
+        }));
+      }));
+
+      escuchas.push(onValue(nodo('juegos/panda'), (snapshot) => {
+        const panda = snapshot.val();
+        if (!panda) return;
+        $('#panda-apuestas').value = Array.isArray(panda.apuestas)
+          ? panda.apuestas.join(', ')
+          : '1000, 2000, 5000, 10000, 20000, 50000, 100000';
+      }));
+    });
+
+    $('#f-login').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const datos = new FormData(event.currentTarget);
+      const id = String(datos.get('usuario')).trim();
+      const clave = String(datos.get('clave'));
+      intentar(() => signInWithEmailAndPassword(auth, id.toLowerCase() === 'admin' ? ADMIN_EMAIL : id, clave));
+    });
+
+    $('#buscar').oninput = pintarUsuarios;
+
+    $('#f-panda').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const datos = new FormData(event.currentTarget);
+      const apuestas = String(datos.get('apuestas')).split(',')
+        .map((v) => Number(v.trim()))
+        .filter((v) => Number.isSafeInteger(v) && v > 0);
+      const apuestasOrdenadas = [...new Set(apuestas)].sort((a, b) => a - b);
+      if (apuestasOrdenadas.length < 2) return avisar('Se necesitan al menos dos apuestas.', true);
+      intentar(async () => {
+        await set(nodo('juegos/panda'), {
+          estado: 'En proceso',
+          saldoInicial: 0,
+          apuestas: apuestasOrdenadas
+        });
+        avisar('Apuestas de Panda Fortune guardadas.');
+      });
+    });
+
+    $('#salir').onclick = () => intentar(async () => {
+      detener();
+      await signOut(auth);
+      avisar('');
+    });
+  </script>
+</body>
+</html>

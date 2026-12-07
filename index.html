@@ -47,10 +47,39 @@
       <h1 id="saludo"></h1>
       <p class="etiqueta">Tu saldo</p>
       <p id="saldo" class="saldo"></p>
+      <div class="juegos">
+        <h2>Primer juego</h2>
+        <article class="juego">
+          <div>
+            <strong>Panda Fortune</strong>
+            <span class="estado">En proceso</span>
+          </div>
+          <a class="boton-juego" href="panda.html">Abrir juego</a>
+        </article>
+      </div>
     </section>
 
     <section id="v-admin" class="ancho" hidden>
-      <h1>Panel de administrador</h1>
+      <div class="admin-cabecera">
+        <h1>Panel de administrador</h1>
+        <a class="admin-enlace" href="admin.html" target="_blank">Abrir panel completo</a>
+      </div>
+
+      <h2>Administrar juegos</h2>
+      <form id="f-panda" class="admin-juego">
+        <div class="juego-admin-titulo">
+          <strong>Panda Fortune</strong>
+          <span class="estado">En proceso</span>
+        </div>
+        <label>Saldo inicial virtual
+          <input id="panda-saldo-inicial" name="saldoInicial" type="number" min="0" step="1000" value="0" readonly required>
+        </label>
+        <label>Apuestas separadas por comas
+          <input id="panda-apuestas" name="apuestas" type="text" value="1000, 2000, 5000, 10000, 20000, 50000, 100000" required placeholder="1000, 2000, 5000">
+        </label>
+        <button type="submit">Guardar Panda Fortune</button>
+      </form>
+
       <input id="buscar" type="search" placeholder="Buscar usuario o correo" aria-label="Buscar">
       <div class="tabla"><table>
         <thead><tr><th>Usuario</th><th>Correo</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>

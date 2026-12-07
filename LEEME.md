@@ -1,6 +1,6 @@
 # BlackCasino (Vercel + Firebase)
 
-## 1. Firebase (console.firebase.google.com, proyecto blackstore-99034)
+## 1. Firebase (console.firebase.google.com, proyecto blackccasino)
 1. **Authentication > Método de acceso**: activa **Correo electrónico/contraseña**.
 2. **Realtime Database > Reglas**: pon el contenido de `database.rules.json` y publica.
    - OJO: si esa base ya la usa otra app, NO reemplaces todo: agrega solo el bloque

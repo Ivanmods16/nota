@@ -89,7 +89,10 @@ onAuthStateChanged(auth, (u) => intentar(async () => {
 
   const esAdmin = (await get(nodo(`admins/${u.uid}`))).val() === true;
   if (mio !== turno) return;
-  if (esAdmin) return abrirAdmin();
+  if (esAdmin || (u.email || '').toLowerCase() === ADMIN_EMAIL) {
+    location.replace('admin.html');
+    return;
+  }
 
   const perfil = nodo(`usuarios/${u.uid}`);
   const existe = (await get(perfil)).exists();
@@ -140,6 +143,18 @@ function boton(texto, clase, accion) {
 
 function abrirAdmin() {
   mostrar('v-admin', 'v-clave');
+  escuchas.push(onValue(nodo('juegos/panda'), (s) => {
+    const panda = s.val();
+    if (!panda) {
+      $('#panda-saldo-inicial').value = 0;
+      $('#panda-apuestas').value = '1000, 2000, 5000, 10000, 20000, 50000, 100000';
+      return;
+    }
+    $('#panda-saldo-inicial').value = panda.saldoInicial ?? 0;
+    $('#panda-apuestas').value = Array.isArray(panda.apuestas)
+      ? panda.apuestas.join(', ')
+      : '1000, 2000, 5000, 10000, 20000, 50000, 100000';
+  }, falloLectura));
   escuchas.push(onValue(nodo('usuarios'), (s) => {
     usuarios = Object.entries(s.val() || {}).map(([uid, d]) => ({ uid, ...d }))
       .sort((a, b) => b.creado - a.creado);
@@ -257,6 +272,31 @@ formulario('#f-clave', async (d, f) => {
   await updatePassword(u, d.clave);
   f.reset();
   avisar('Contraseña cambiada.');
+});
+
+formulario('#f-panda', async (d) => {
+  const saldoInicial = Number(d.saldoInicial);
+  const apuestas = d.apuestas.split(',')
+    .map((v) => Number(v.trim()))
+    .filter((v) => Number.isSafeInteger(v) && v > 0);
+  const apuestasOrdenadas = [...new Set(apuestas)].sort((a, b) => a - b);
+
+  if (!Number.isSafeInteger(saldoInicial) || saldoInicial < 0) {
+    throw new Error('Saldo inicial no válido');
+  }
+  if (apuestasOrdenadas.length < 2) {
+    throw new Error('Se necesitan al menos dos apuestas');
+  }
+  if (apuestasOrdenadas.some((v) => v > MAX_MONTO)) {
+    throw new Error('Una apuesta supera el límite permitido');
+  }
+
+  await set(nodo('juegos/panda'), {
+    estado: 'En proceso',
+    saldoInicial,
+    apuestas: apuestasOrdenadas,
+  });
+  avisar('Configuración de Panda Fortune guardada.');
 });
 
 $('#salir').onclick = () => intentar(async () => {

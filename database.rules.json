@@ -1,6 +1,25 @@
 {
   "rules": {
     "blackcasino": {
+      "juegos": {
+        "panda": {
+          ".read": true,
+          ".write": "auth != null && root.child('blackcasino/admins/' + auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['estado','saldoInicial','apuestas'])",
+          "estado": {
+            ".validate": "newData.isString()"
+          },
+          "saldoInicial": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+          },
+          "apuestas": {
+            ".validate": "newData.hasChildren()"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      },
       "admins": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
@@ -23,7 +42,8 @@
             ".validate": "newData.isString() && newData.val() === auth.token.email"
           },
           "saldo": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && (root.child('blackcasino/admins/' + auth.uid).val() === true || newData.val() === 0)"
+            ".write": "auth != null && (auth.uid === $uid || root.child('blackcasino/admins/' + auth.uid).val() === true)",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
           },
           "bloqueado": {
             ".validate": "newData.isBoolean() && (root.child('blackcasino/admins/' + auth.uid).val() === true || newData.val() === false)"

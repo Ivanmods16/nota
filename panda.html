@@ -177,11 +177,15 @@ footer { text-align:center; padding:25px 10px; font-size:11px; color:#aa9297; }
 
 <footer>
   BLACKCASINO © 2026 · PANDA FORTUNE<br><br>
-  Juego de entretenimiento. Los guaraníes son virtuales y no tienen valor monetario.
-  No permite depósitos ni retiros.
+  Juego de entretenimiento.
 </footer>
 
-<script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import { getDatabase, ref, get, runTransaction, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+import { firebaseConfig } from './firebase-config.js';
+
 // ==================================
 // CONFIGURACIÓN
 // ==================================
@@ -196,12 +200,12 @@ const symbols = [
 ];
 
 // Apuestas disponibles en guaraníes (editá esta lista a gusto)
-const BETS = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
-const START_BALANCE = 100000;
+let BETS = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
+let START_BALANCE = 0;
 
 const STORAGE_KEY = "blackcasino_panda_gs_v3";
 
-let state = { balance: START_BALANCE, betIndex: 2, lastWin: 0, history: [] };
+let state = { balance: 0, betIndex: 2, lastWin: 0, history: [] };
 let busy = false;
 let soundOn = true;
 let audioContext = null;
@@ -236,12 +240,10 @@ function loadGame() {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (
       s &&
-      Number.isSafeInteger(s.balance) && s.balance >= 0 &&
       Number.isInteger(s.betIndex) && s.betIndex >= 0 && s.betIndex < BETS.length &&
       Array.isArray(s.history)
     ) {
       state = {
-        balance: s.balance,
         betIndex: s.betIndex,
         lastWin: Number.isSafeInteger(s.lastWin) ? s.lastWin : 0,
         history: s.history.slice(0, 20)
@@ -474,8 +476,15 @@ async function spin() {
   render();
   saveGame();
 
+  const synced = await syncPandaBalance(-bet + result.total);
+  if (!synced) {
+    state.balance += bet - result.total;
+    fitBetToBalance();
+    render();
+  }
+
   if (state.balance < BETS[0]) {
-    $("message").textContent += " · Saldo insuficiente. Tocá «Reiniciar juego».";
+    $("message").textContent += " · Saldo insuficiente. Esperá a que el administrador acredite.";
   }
 }
 
@@ -508,9 +517,9 @@ $("sound").addEventListener("click", () => {
 
 $("reset").addEventListener("click", () => {
   if (busy) return;
-  if (!confirm("¿Reiniciar el juego y volver a " + gs(START_BALANCE) + "?")) return;
+  if (!confirm("¿Reiniciar el historial y la apuesta sin cambiar el saldo?")) return;
 
-  state = { balance: START_BALANCE, betIndex: 2, lastWin: 0, history: [] };
+  state = { balance: state.balance, betIndex: 2, lastWin: 0, history: [] };
   $("message").textContent = "¡Juego reiniciado! Mucha suerte 🐼";
   mascotMessage("¡Empezamos de nuevo! 🍀");
   drawGrid(createGrid());
@@ -522,8 +531,63 @@ $("reset").addEventListener("click", () => {
 // INICIO
 // ==================================
 
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+let currentUser = null;
+
+async function loadPandaConfig() {
+  try {
+    const snapshot = await get(ref(db, 'blackcasino/juegos/panda'));
+    const config = snapshot.val();
+    if (!config) return;
+    if (Array.isArray(config.apuestas) && config.apuestas.length >= 2) {
+      BETS = config.apuestas
+        .map((v) => Number(v))
+        .filter((v) => Number.isSafeInteger(v) && v > 0)
+        .sort((a, b) => a - b);
+    }
+    START_BALANCE = 0;
+    state.betIndex = Math.min(state.betIndex, BETS.length - 1);
+  } catch (error) {
+    console.warn('No se pudo cargar la configuración de Panda Fortune.', error);
+  }
+}
+
+async function syncPandaBalance(delta) {
+  if (!currentUser) return false;
+  const saldoRef = ref(db, `blackcasino/usuarios/${currentUser.uid}/saldo`);
+  const result = await runTransaction(saldoRef, (saldoActual) => {
+    if (!Number.isSafeInteger(saldoActual) || saldoActual < 0) return 0;
+    const nuevoSaldo = saldoActual + delta;
+    if (nuevoSaldo < 0) return;
+    return nuevoSaldo;
+  });
+  return result.committed;
+}
+
+await loadPandaConfig();
 drawGrid(createGrid());
 loadGame();
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    location.replace('index.html');
+    return;
+  }
+  currentUser = user;
+  onValue(ref(db, `blackcasino/usuarios/${user.uid}`), (snapshot) => {
+    const perfil = snapshot.val();
+    if (!perfil) return;
+    if (perfil.bloqueado) {
+      location.replace('index.html');
+      return;
+    }
+    state.balance = Number.isSafeInteger(perfil.saldo) ? perfil.saldo : 0;
+    fitBetToBalance();
+    render();
+  });
+});
 </script>
 
 </body>

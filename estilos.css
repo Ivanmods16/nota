@@ -35,3 +35,14 @@ th { color:var(--suave); font-weight:600; }
 .bien { color:#8fe3b0; }
 .mal { color:#ff9c91; }
 .enlace { word-break:break-all; background:var(--panel); border:1px dashed var(--oro); padding:12px; border-radius:8px; }
+.juegos { margin-top:24px; padding-top:18px; border-top:1px solid var(--borde); }
+.juegos h2 { margin:0 0 12px; }
+.juego { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px; background:var(--fondo); border:1px solid var(--borde); border-radius:10px; }
+.juego div { display:flex; flex-direction:column; gap:4px; }
+.estado { width:max-content; color:#f5cf67; font-size:.78rem; }
+.boton-juego { flex:none; padding:8px 12px; border:1px solid var(--oro); border-radius:8px; background:var(--oro); color:#111; font-weight:700; text-decoration:none; }
+.admin-juego { max-width:520px; margin:12px 0 24px; padding:16px; background:var(--panel); border:1px solid var(--borde); border-radius:10px; }
+.juego-admin-titulo { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.admin-cabecera { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.admin-cabecera h1 { margin:0; }
+.admin-enlace { flex:none; padding:8px 12px; border:1px solid var(--oro); border-radius:8px; background:var(--oro); color:#111; font-weight:700; text-decoration:none; }
