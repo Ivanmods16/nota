@@ -7,7 +7,7 @@
   <title>BlackCasino</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <style>
     :root{
       --negro:#050507; --negro2:#09090d; --panel:#0e0e15;
@@ -27,7 +27,7 @@
     }
     /* Destellos ambientales */
     body::before{
-      content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+      content:""; position:fixed; inset:0; z-index:-2; pointer-events:none; transform:translateZ(0);
       background:
         radial-gradient(520px 360px at 105% 8%, rgba(245,184,46,.20), transparent 65%),
         radial-gradient(520px 420px at -10% 38%, rgba(139,44,245,.26), transparent 65%),
@@ -35,7 +35,7 @@
         linear-gradient(180deg,#09090d,#050507);
     }
     /* Marcas de agua de palos y corona */
-    .marcas{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+    .marcas{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transform:translateZ(0)}
     .marcas span{position:absolute;font-size:92px;line-height:1;color:#fff;opacity:.035;user-select:none}
     .marcas .s1{top:14%;left:-14px;transform:rotate(-14deg)}
     .marcas .s2{top:46%;right:-12px;transform:rotate(12deg);font-size:110px}
@@ -49,14 +49,14 @@
     header,main{width:100%;max-width:var(--ancho);margin:0 auto}
     header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 6px}
     .marca{display:flex;align-items:center;gap:10px;min-width:0}
-    .marca>svg{width:34px;height:34px;fill:var(--oro);filter:drop-shadow(0 0 8px rgba(245,184,46,.45));flex:none}
+    .marca>svg{width:34px;height:34px;fill:var(--oro);flex:none}
     .marca h2{font-size:21px;font-weight:800;letter-spacing:-.2px;line-height:1.1;color:#fff}
     .marca h2 b{color:var(--oro);font-weight:800}
     .lema{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:8.5px;font-weight:500;letter-spacing:1.6px;color:var(--gris);white-space:nowrap}
     .lema::after{content:"";width:22px;height:1px;background:var(--oro)}
     .pill{
       display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;
-      border:1px solid rgba(245,184,46,.7);background:rgba(10,10,16,.65);backdrop-filter:blur(6px);
+      border:1px solid rgba(245,184,46,.7);background:rgba(10,10,16,.92);
       color:var(--texto);font:500 12px 'Poppins',sans-serif;cursor:pointer;transition:.2s;white-space:nowrap
     }
     .pill:hover{background:rgba(245,184,46,.12);box-shadow:0 0 14px rgba(245,184,46,.25)}
@@ -115,7 +115,7 @@
     #saludo span{color:var(--oro)}
     .etiqueta{margin-top:10px;font-size:12.5px;color:var(--gris)}
     .saldo-fila{display:flex;align-items:center;gap:10px;margin-top:6px}
-    .saldo-fila>svg{width:30px;height:30px;color:var(--oro);filter:drop-shadow(0 0 6px rgba(245,184,46,.5))}
+    .saldo-fila>svg{width:30px;height:30px;color:var(--oro)}
     .saldo{font-size:30px;font-weight:800;line-height:1.1;color:var(--oro);text-shadow:0 0 18px rgba(245,184,46,.35);word-break:break-word}
     .deco{position:absolute;right:6px;top:0;bottom:0;width:44%;z-index:1;pointer-events:none}
     .carta{position:absolute;width:62px;height:88px;border-radius:9px;background:#fafafa;color:#111;font-weight:800;padding:6px 7px;display:flex;flex-direction:column;box-shadow:0 8px 18px rgba(0,0,0,.55);line-height:1}
@@ -124,7 +124,7 @@
     .carta.b{right:8px;top:30px;transform:rotate(12deg);color:#d3182f}
     .ficha{position:absolute;right:34px;bottom:14px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#15151c 55%,#050507);border:3px dashed var(--oro);box-shadow:0 6px 14px rgba(0,0,0,.6)}
     .ficha svg{width:24px;height:24px;fill:var(--oro)}
-    .corona-deco{position:absolute;right:-4px;bottom:6px;width:46px;height:46px;fill:var(--oro);opacity:.9;filter:drop-shadow(0 0 10px rgba(245,184,46,.6))}
+    .corona-deco{position:absolute;right:-4px;bottom:6px;width:46px;height:46px;fill:var(--oro);opacity:.9}
 
     /* Primer juego */
     .juegos h2{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;margin:0 0 6px}
@@ -196,14 +196,13 @@
     td button{padding:6px 10px;margin:2px;border-radius:8px;border:1px solid rgba(245,184,46,.6);background:transparent;color:var(--texto);font-size:12px;cursor:pointer}
     td button:hover{background:rgba(245,184,46,.15)}
     td button.peligro{border-color:rgba(255,107,107,.7);color:#ffb3b3}
-    body:has(#v-admin:not([hidden])) header,
-    body:has(#v-admin:not([hidden])) main{max-width:1000px}
+    body.es-admin header,body.es-admin main{max-width:1000px}
 
     /* Navegación inferior */
     .nav{
       position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:20;width:100%;max-width:var(--ancho);display:none;
       grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);
-      background:rgba(8,8,12,.94);backdrop-filter:blur(10px);border-top:1px solid rgba(245,184,46,.3)
+      background:rgba(8,8,12,.98);border-top:1px solid rgba(245,184,46,.3)
     }
     body.con-nav .nav{display:grid}
     .nav button{
@@ -321,4 +320,6 @@
         <i></i>
         <article class="juego">
           <div class="juego-img">
-            <!-- Imagen del juego: guá
+            <!-- Imagen del juego: guárdala como assets/panda-fortune.jpg (o cambia el nombre aquí) -->
+            <span class="respaldo" aria-hidden="true">🐼</span>
+            <img src="a
