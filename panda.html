@@ -108,7 +108,7 @@ footer { text-align:center; padding:25px 10px; font-size:11px; color:#aa9297; }
 
 <header>
   <div class="logo">BLACK<span>CASINO</span></div>
-  <div class="demo">● DEMO · GUARANÍES VIRTUALES</div>
+  <div class="demo">● GUARANÍES VIRTUALES</div>
 </header>
 
 <main>
@@ -148,7 +148,7 @@ footer { text-align:center; padding:25px 10px; font-size:11px; color:#aa9297; }
 
   <div class="controls">
     <button class="control-btn" id="sound">🔊 Sonido ON</button>
-    <button class="control-btn" id="reset">↻ Reiniciar demo</button>
+    <button class="control-btn" id="reset">↻ Reiniciar juego</button>
   </div>
 </section>
 
@@ -177,7 +177,7 @@ footer { text-align:center; padding:25px 10px; font-size:11px; color:#aa9297; }
 
 <footer>
   BLACKCASINO © 2026 · PANDA FORTUNE<br><br>
-  Juego de demostración. Los guaraníes son virtuales y no tienen valor monetario.
+  Juego de entretenimiento. Los guaraníes son virtuales y no tienen valor monetario.
   No permite depósitos ni retiros.
 </footer>
 
@@ -475,7 +475,7 @@ async function spin() {
   saveGame();
 
   if (state.balance < BETS[0]) {
-    $("message").textContent += " · Saldo insuficiente. Tocá «Reiniciar demo».";
+    $("message").textContent += " · Saldo insuficiente. Tocá «Reiniciar juego».";
   }
 }
 
@@ -508,10 +508,10 @@ $("sound").addEventListener("click", () => {
 
 $("reset").addEventListener("click", () => {
   if (busy) return;
-  if (!confirm("¿Reiniciar la demo y volver a " + gs(START_BALANCE) + "?")) return;
+  if (!confirm("¿Reiniciar el juego y volver a " + gs(START_BALANCE) + "?")) return;
 
   state = { balance: START_BALANCE, betIndex: 2, lastWin: 0, history: [] };
-  $("message").textContent = "¡Demo reiniciada! Mucha suerte 🐼";
+  $("message").textContent = "¡Juego reiniciado! Mucha suerte 🐼";
   mascotMessage("¡Empezamos de nuevo! 🍀");
   drawGrid(createGrid());
   render();
@@ -527,4 +527,4 @@ loadGame();
 </script>
 
 </body>
-  </html>
+</html>
