@@ -1,0 +1,69 @@
+{
+  "rules": {
+    "blackcasino": {
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      },
+      "usuarios": {
+        ".read": "auth != null && root.child('blackcasino/admins/' + auth.uid).val() === true",
+        ".indexOn": [
+          "creado"
+        ],
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('blackcasino/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && newData.exists() && ((root.child('blackcasino/admins/' + auth.uid).val() === true && data.exists()) || (auth.uid === $uid && !data.exists()))",
+          ".validate": "newData.hasChildren(['usuario','email','saldo','bloqueado','creado'])",
+          "usuario": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val() === auth.token.email"
+          },
+          "saldo": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && (root.child('blackcasino/admins/' + auth.uid).val() === true || newData.val() === 0)"
+          },
+          "bloqueado": {
+            ".validate": "newData.isBoolean() && (root.child('blackcasino/admins/' + auth.uid).val() === true || newData.val() === false)"
+          },
+          "creado": {
+            ".validate": "newData.val() === now"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      },
+      "movimientos": {
+        ".read": "auth != null && root.child('blackcasino/admins/' + auth.uid).val() === true",
+        ".indexOn": [
+          "fecha"
+        ],
+        "$id": {
+          ".write": "auth != null && root.child('blackcasino/admins/' + auth.uid).val() === true && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['uid','usuario','monto','adminUid','fecha'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "usuario": {
+            ".validate": "newData.isString()"
+          },
+          "monto": {
+            ".validate": "newData.isNumber() && newData.val() !== 0"
+          },
+          "adminUid": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "fecha": {
+            ".validate": "newData.val() === now"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
