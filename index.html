@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlackCasino</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <div class="marca">♠ Black<span>Casino</span></div>
+    <button id="salir" class="secundario" hidden>Cerrar sesión</button>
+  </header>
+  <p id="aviso" role="status" hidden></p>
+  <main>
+    <section id="v-login" class="tarjeta" hidden>
+      <h1>Iniciar sesión</h1>
+      <form id="f-login">
+        <label>Correo <input name="usuario" required autocomplete="username"></label>
+        <label>Contraseña <input name="clave" type="password" required autocomplete="current-password"></label>
+        <button>Entrar</button>
+      </form>
+      <p><a href="#registro">Registrarse</a> · <a href="#olvide">Olvidé mi contraseña</a></p>
+    </section>
+
+    <section id="v-registro" class="tarjeta" hidden>
+      <h1>Registrarse</h1>
+      <form id="f-registro">
+        <label>Usuario <input name="usuario" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username"></label>
+        <label>Correo <input name="email" type="email" required autocomplete="email"></label>
+        <label>Contraseña (mínimo 8) <input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button>Crear cuenta</button>
+      </form>
+      <p><a href="#login">Ya tengo cuenta</a></p>
+    </section>
+
+    <section id="v-olvide" class="tarjeta" hidden>
+      <h1>Recuperar contraseña</h1>
+      <form id="f-olvide">
+        <label>Tu correo <input name="email" type="email" required autocomplete="email"></label>
+        <button>Enviar correo</button>
+      </form>
+      <p><a href="#login">Volver</a></p>
+    </section>
+
+    <section id="v-cuenta" class="tarjeta" hidden>
+      <h1 id="saludo"></h1>
+      <p class="etiqueta">Tu saldo</p>
+      <p id="saldo" class="saldo"></p>
+    </section>
+
+    <section id="v-admin" class="ancho" hidden>
+      <h1>Panel de administrador</h1>
+      <input id="buscar" type="search" placeholder="Buscar usuario o correo" aria-label="Buscar">
+      <div class="tabla"><table>
+        <thead><tr><th>Usuario</th><th>Correo</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="usuarios"></tbody>
+      </table></div>
+      <h2>Últimos movimientos</h2>
+      <div class="tabla"><table>
+        <thead><tr><th>Fecha</th><th>Usuario</th><th>Monto</th></tr></thead>
+        <tbody id="movimientos"></tbody>
+      </table></div>
+    </section>
+
+    <section id="v-clave" class="tarjeta" hidden>
+      <details>
+        <summary>Cambiar mi contraseña</summary>
+        <form id="f-clave">
+          <label>Contraseña actual <input name="actual" type="password" required autocomplete="current-password"></label>
+          <label>Contraseña nueva <input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
+          <button>Cambiar</button>
+        </form>
+      </details>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
