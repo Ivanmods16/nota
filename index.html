@@ -321,5 +321,184 @@
         <i></i>
         <article class="juego">
           <div class="juego-img">
-            <!-- Imagen del juego: guárdala como assets/panda-fortune.jpg (o cambia el nombre aquí) -->
-            <span class="respaldo" aria-hi
+            <!-- Imagen del juego: assets/file_00000000fe48820eb7973fdadd99960a.png; si no existe usa assets/panda-fortune.svg -->
+            <span class="respaldo" aria-hidden="true">🐼</span>
+            <img src="assets/file_00000000fe48820eb7973fdadd99960a.png" alt="Panda Fortune" onerror="this.onerror=function(){this.remove()};this.src='assets/panda-fortune.svg'">
+          </div>
+          <div class="juego-info">
+            <strong>Panda Fortune</strong>
+            <span class="estado"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rayo"/></svg>En proceso</span>
+            <a class="boton-juego" href="panda.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>Abrir juego
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <button type="button" class="accion" data-ir="cuenta">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-candado"/></svg>
+        <span>Cambiar mi contraseña</span>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flecha"/></svg>
+      </button>
+
+      <div class="soporte">
+        <h2>Soporte</h2>
+        <p>¿Necesitas ayuda con tu cuenta o tu saldo? Comunícate con el administrador de BlackCasino.</p>
+      </div>
+    </section>
+
+    <section id="v-admin" class="ancho" hidden>
+      <div class="admin-cabecera">
+        <h1>Panel de administrador</h1>
+        <a class="admin-enlace" href="admin.html" target="_blank">Abrir panel completo</a>
+      </div>
+
+      <h2>Administrar juegos</h2>
+      <form id="f-panda" class="admin-juego">
+        <div class="juego-admin-titulo">
+          <strong>Panda Fortune</strong>
+          <span class="estado">En proceso</span>
+        </div>
+        <label>Saldo inicial virtual
+          <input id="panda-saldo-inicial" name="saldoInicial" type="number" min="0" step="1000" value="0" readonly required>
+        </label>
+        <label>Apuestas separadas por comas
+          <input id="panda-apuestas" name="apuestas" type="text" value="1000, 2000, 5000, 10000, 20000, 50000, 100000" required placeholder="1000, 2000, 5000">
+        </label>
+        <button type="submit">Guardar Panda Fortune</button>
+      </form>
+
+      <input id="buscar" type="search" placeholder="Buscar usuario o correo" aria-label="Buscar">
+      <div class="tabla"><table>
+        <thead><tr><th>Usuario</th><th>Correo</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="usuarios"></tbody>
+      </table></div>
+      <h2>Últimos movimientos</h2>
+      <div class="tabla"><table>
+        <thead><tr><th>Fecha</th><th>Usuario</th><th>Monto</th></tr></thead>
+        <tbody id="movimientos"></tbody>
+      </table></div>
+    </section>
+
+    <section id="v-clave" hidden>
+      <details open>
+        <summary>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-candado"/></svg>
+          Cambiar mi contraseña
+        </summary>
+        <form id="f-clave">
+          <label>Contraseña actual <input name="actual" type="password" required autocomplete="current-password"></label>
+          <label>Contraseña nueva <input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
+          <button>Cambiar</button>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <button type="button" data-tab="inicio" class="activo"><svg class="i" viewBox="0 0 24 24"><use href="#i-casa"/></svg>Inicio</button>
+    <button type="button" data-tab="juegos"><svg class="i" viewBox="0 0 24 24"><use href="#i-mando"/></svg>Juegos</button>
+    <button type="button" data-tab="soporte"><svg class="i" viewBox="0 0 24 24"><use href="#i-soporte"/></svg>Soporte</button>
+    <button type="button" data-tab="cuenta"><svg class="i" viewBox="0 0 24 24"><use href="#i-engranaje"/></svg>Cuenta</button>
+  </nav>
+
+  <script>
+    // Diagnóstico: si app.js falla o no muestra ninguna pantalla, lo dice en el aviso de arriba.
+    (function () {
+      var errores = [];
+      var marca = document.createElement('div');
+      marca.style.cssText = 'position:fixed;left:6px;bottom:4px;z-index:99;font:10px sans-serif;color:#9a9aa8;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px';
+      marca.textContent = 'v5 · cargando…';
+      document.body.append(marca);
+      var rev = setInterval(function () {
+        if (document.querySelector('main > section:not([hidden])')) {
+          marca.textContent = 'v5 · ok';
+          clearInterval(rev);
+          setTimeout(function () { marca.remove(); }, 2500);
+        }
+      }, 400);
+      function mostrar() {
+        marca.textContent = 'v5 · error';
+        var a = document.getElementById('aviso');
+        if (!a) return;
+        a.className = 'error'; a.hidden = false;
+        a.textContent = 'Error: ' + errores.join(' | ');
+      }
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'SCRIPT') errores.push('no cargó ' + (t.src || '').split('/').pop() + ' (o un archivo que importa: firebase-config.js, Firebase)');
+        else if (t === window) errores.push((e.message || 'error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
+        else return;
+        mostrar();
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        errores.push('promesa: ' + (r && r.message ? r.message : r));
+        mostrar();
+      });
+      setTimeout(function () {
+        if (!document.querySelector('main > section:not([hidden])')) {
+          if (!errores.length) errores.push('app.js no activó ninguna pantalla');
+          mostrar();
+        }
+      }, 3000);
+    })();
+  </script>
+  <script type="module" src="app.js?v=5"></script>
+  <script>
+    // Solo presentación: pestañas, nombre en dorado y barra inferior. No toca la lógica de app.js.
+    (function () {
+      var cuenta = document.getElementById('v-cuenta');
+      var saludo = document.getElementById('saludo');
+      var botones = document.querySelectorAll('.nav button');
+
+      function irA(tab) {
+        document.body.dataset.tab = tab;
+        botones.forEach(function (b) { b.classList.toggle('activo', b.dataset.tab === tab); });
+        window.scrollTo(0, 0);
+      }
+      botones.forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.tab); }); });
+      document.querySelector('.accion').addEventListener('click', function () { irA('cuenta'); });
+
+      // La barra inferior solo aparece cuando app.js muestra la cuenta del jugador
+      function revisarNav() {
+        var visible = !cuenta.hidden;
+        document.body.classList.toggle('con-nav', visible);
+        if (!visible) irA('inicio');
+      }
+      new MutationObserver(revisarNav).observe(cuenta, { attributes: true, attributeFilter: ['hidden'] });
+      revisarNav();
+
+      var admin = document.getElementById('v-admin');
+      function revisarAdmin() { document.body.classList.toggle('es-admin', !admin.hidden); }
+      new MutationObserver(revisarAdmin).observe(admin, { attributes: true, attributeFilter: ['hidden'] });
+      revisarAdmin();
+
+      // "₲ 1.000" -> símbolo en blanco, monto en dorado
+      var saldo = document.getElementById('saldo');
+      new MutationObserver(function () {
+        if (saldo.querySelector('span')) return;
+        var m = saldo.textContent.match(/^(\D+?)\s*(\d.*)$/);
+        if (!m) return;
+        saldo.textContent = '';
+        var pre = document.createElement('span');
+        pre.className = 'mon';
+        pre.textContent = m[1];
+        saldo.append(pre, m[2]);
+      }).observe(saldo, { childList: true, characterData: true, subtree: true });
+
+      // "Hola, pereira" -> nombre en dorado
+      new MutationObserver(function () {
+        if (saludo.querySelector('span')) return;
+        var m = saludo.textContent.match(/^(\S+\s+)(.+)$/);
+        if (!m) return;
+        saludo.textContent = '';
+        saludo.append(m[1]);
+        var s = document.createElement('span');
+        s.textContent = m[2];
+        saludo.append(s);
+      }).observe(saludo, { childList: true, characterData: true, subtree: true });
+    })();
+  </script>
+</body>
+</html>
