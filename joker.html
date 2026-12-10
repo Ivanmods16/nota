@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Joker's Jewels — Demo</title>
+<style>
+:root{--purple:#27003e;--deep:#130020;--pink:#ff36d2;--gold:#ffd52a;--line:#e7a6ff}
+*{box-sizing:border-box}body{margin:0;background:#050208;color:#fff;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.game{width:min(100%,520px);min-height:100vh;background:radial-gradient(ellipse at 50% 55%,#64118a 0,#30004d 48%,#160022 100%);overflow:hidden;position:relative;padding-bottom:14px;box-shadow:0 0 35px #000}
+.top{padding:12px 10px 8px;background:linear-gradient(#3c075c,#210032);border-bottom:5px solid #b56bd1}
+.brand{font-family:Georgia,serif;font-weight:900;font-style:italic;text-align:center;font-size:clamp(34px,9vw,50px);color:#ff65db;text-shadow:2px 3px #6b006c,0 0 12px #ffb5f3;margin:0 0 8px}
+.paytable{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pay{border:2px solid #a95ac4;border-radius:9px;background:linear-gradient(135deg,#5e167b,#290044);padding:5px 7px;display:flex;align-items:center;gap:7px;min-height:55px;box-shadow:inset 0 0 8px #ed9aff55}.pay .sym{font-size:28px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:none}.pay .sym img{width:100%;height:100%;object-fit:contain}.pay small{font-weight:900;color:var(--gold);font-size:clamp(11px,2.8vw,14px);line-height:1.35}.pay-note{text-align:center;color:#ffe22e;font-weight:900;font-size:11px;margin:8px 0 0}
+.reels-wrap{padding:8px 7px;background:linear-gradient(#c98be0,#5d2875 7%,#26003e 95%,#e0a1f5);border-bottom:5px solid #b77acb}
+.reels{display:grid;grid-template-columns:repeat(5,1fr);height:255px;border:2px solid #e6a9ff;box-shadow:0 0 12px #ffb8ff88;background:#220032}
+.reel{display:grid;grid-template-rows:repeat(3,1fr);border-right:3px solid #9b5cb1;background:linear-gradient(90deg,#3b0756,#4d0a6d,#310047);overflow:hidden}
+.reel:last-child{border:0}.symbol{display:flex;align-items:center;justify-content:center;font-size:clamp(38px,10vw,55px);text-shadow:0 4px 3px #100018;filter:drop-shadow(0 2px 2px #0008);border-bottom:1px solid #ffffff12;min-height:0;padding:3px}.symbol img{width:86%;height:86%;object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none}.symbol.win{animation:glow .65s infinite alternate}@keyframes glow{to{filter:drop-shadow(0 0 12px #fff) brightness(1.6);transform:scale(1.07)}}
+.prompt{text-align:center;font-size:clamp(24px,6vw,34px);font-weight:1000;font-stretch:condensed;letter-spacing:1px;text-shadow:0 3px #390047;margin:18px 0 10px}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 0 20px}
+.circle{border:2px solid #a84ec4;border-radius:50%;background:linear-gradient(#27003d,#100019);color:white;width:54px;height:54px;font-size:32px;box-shadow:0 4px 10px #0008;cursor:pointer}
+.spin{width:112px;height:112px;border:5px solid #8d3eaa;font-size:65px;background:radial-gradient(circle,#6d2488,#220033 70%);box-shadow:0 0 0 7px #1a002c,0 0 25px #e54bff55}
+button:active{transform:scale(.96)}button:disabled{opacity:.5}
+.bottom-nav{display:flex;justify-content:space-around;align-items:center;padding:8px 4px;margin-top:30px}
+.nav{border:1px solid #9a61aa;border-radius:30px;background:#10001dcc;padding:10px 17px;font-size:23px;min-width:58px}
+.stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-weight:1000;font-size:clamp(18px,5vw,25px);color:var(--gold);text-shadow:0 2px #50004e;margin-top:3px}.stats b{color:white}
+.message{text-align:center;min-height:24px;font-weight:900;color:#fff1a8;margin:6px 8px}
+.foot{text-align:center;font-size:10px;color:#c8a8d3;letter-spacing:1px;margin-top:6px}
+.overlay{position:absolute;inset:0;background:#08000ddd;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.panel{width:100%;background:linear-gradient(#571176,#200034);border:2px solid #e4a1ff;border-radius:16px;padding:20px;text-align:center;box-shadow:0 0 30px #e95dff66}.panel h2{color:var(--gold);margin-top:0}.panel button{margin-top:12px}
+@media(max-height:760px){.reels{height:220px}.bottom-nav{margin-top:10px}.spin{width:94px;height:94px;font-size:54px}}
+
+.brand img{display:block;margin:0 auto;max-width:100%;max-height:96px;object-fit:contain}
+.conimg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.conimg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.nav.conimg{width:58px;height:58px;min-width:0}
+.circle.conimg{border-radius:0}
+.on{filter:drop-shadow(0 0 8px #ffe34d)}
+.off{opacity:.45}
+</style>
+</head>
+<body>
+<main class="game">
+ <header class="top">
+  <div class="paytable">
+   <div class="pay"><span class="sym">🃏</span><small>5 - 2,000<br>4 - 400<br>3 - 40</small></div>
+   <div class="pay"><span class="sym">👑</span><small>5 - 500<br>4 - 100<br>3 - 20</small></div>
+   <div class="pay"><span class="sym">🎸</span><small>5 - 400<br>4 - 80<br>3 - 20</small></div>
+   <div class="pay"><span class="sym">🎳</span><small>5 - 400<br>4 - 80<br>3 - 20</small></div>
+   <div class="pay"><span class="sym">👠</span><small>5 - 80<br>4 - 20<br>3 - 8</small></div>
+   <div class="pay"><span class="sym">💎</span><small>5 - 80<br>4 - 16<br>3 - 8</small></div>
+  </div>
+  <h1 class="brand">Joker's Jewels</h1>
+  <div class="pay-note">LOS SÍMBOLOS PAGAN DE IZQUIERDA A DERECHA · BONUS EN CUALQUIER POSICIÓN</div>
+ </header>
+ <section class="reels-wrap"><div class="reels" id="reels"></div></section>
+ <div class="prompt">¡HACÉ TU APUESTA!</div>
+ <div class="controls">
+  <button class="circle" id="minus" aria-label="Bajar apuesta">−</button>
+  <button class="circle spin" id="spin" aria-label="Girar">⟳</button>
+  <button class="circle" id="plus" aria-label="Subir apuesta">+</button>
+ </div>
+ <div class="message" id="message">Demo gratuita · Saldo ficticio en guaraníes</div>
+ <div class="bottom-nav">
+  <button class="nav" id="info">ⓘ</button><button class="nav" id="auto">⟳</button><button class="nav" id="fast">»»</button><button class="nav" id="sound">🔊</button><button class="nav" id="menu">☰</button>
+ </div>
+ <div class="stats"><span>SALDO <b id="credit">₲ 1.000.000</b></span><span>APUESTA <b id="bet">₲ 2.000</b></span></div>
+ <div class="foot">JOKER'S JEWELS · JUEGO DE PRUEBA</div>
+ <div class="overlay" id="overlay"><div class="panel"><h2 id="panelTitle">Información</h2><p id="panelText">Juego de demostración. El saldo es ficticio y no tiene valor monetario.</p><button class="circle" id="close">OK</button></div></div>
+</main>
+<script>
+const symbols=['🃏','👑','🎸','🎳','👠','💎','🔴'];
+const values={'🃏':2000,'👑':500,'🎸':400,'🎳':400,'👠':80,'💎':80,'🔴':16};
+
+// ====== IMÁGENES ======
+// Todas están dentro de la carpeta jockerimg/. Si alguna falta, se usa el emoji/texto de siempre.
+const CARPETA='jockerimg/';
+const IMG={
+  '🃏':CARPETA+'joker.png',
+  '👑':CARPETA+'gold_bell.png',      // campana dorada (en vez de corona)
+  '🎸':CARPETA+'lute.png',
+  '🎳':CARPETA+'bowling_pins.png',   // revisá que el archivo tenga la extensión .png
+  '👠':CARPETA+'pink_boots.png',
+  '💎':CARPETA+'cyan_diamond.png',
+  '🔴':CARPETA+'red_gem.png'
+};
+const fallaron=new Set();
+function simbolo(s){
+  if(!IMG[s]||fallaron.has(s))return document.createTextNode(s);
+  const img=new Image();
+  img.src=IMG[s];img.alt=s;img.draggable=false;img.decoding='sync';
+  img.onerror=()=>{fallaron.add(s);img.replaceWith(document.createTextNode(s))};
+  return img;
+}
+Object.keys(IMG).forEach(s=>{const p=new Image();p.onerror=()=>fallaron.add(s);p.src=IMG[s]});
+document.querySelectorAll('.pay .sym').forEach(el=>{const s=el.textContent.trim();el.replaceChildren(simbolo(s))});
+// Botones y logo: reemplazan el texto solo si la imagen carga
+function botonImg(id,archivo){
+  const b=document.getElementById(id);if(!b)return;
+  const img=new Image();img.alt='';img.draggable=false;
+  img.onload=()=>{b.classList.add('conimg');b.replaceChildren(img)};
+  img.src=CARPETA+archivo;
+}
+botonImg('spin','button_spin.png');
+botonImg('auto','button_auto.png');
+botonImg('fast','button_fast.png');
+botonImg('info','button_info.png');
+botonImg('menu','button_menu.png');
+botonImg('sound','button_sound.png');
+botonImg('close','button_close.png');
+(function(){
+  const h=document.querySelector('.brand');const img=new Image();img.alt="Joker's Jewels";
+  img.onload=()=>h.replaceChildren(img);img.src=CARPETA+'game_logo.png';
+})();
+
+
+const reelsEl=document.getElementById('reels');
+const APUESTAS=[1000,2000,5000,10000,20000,50000,100000];
+let credit=1000000, ib=1, bet=APUESTAS[ib], spinning=false, autoOn=false, fast=false;
+const money=n=>'₲ '+new Intl.NumberFormat('es-PY').format(Math.round(n));
+function randomSymbol(){const r=Math.random();return r<.12?'🃏':symbols[Math.floor(Math.random()*symbols.length)];}
+function render(grid,highlight=[]){reelsEl.innerHTML='';for(let c=0;c<5;c++){const reel=document.createElement('div');reel.className='reel';for(let r=0;r<3;r++){const cell=document.createElement('div');cell.className='symbol'+(highlight.includes(c+','+r)?' win':'');cell.appendChild(simbolo(grid[c][r]));reel.appendChild(cell)}reelsEl.appendChild(reel)}}
+function makeGrid(){return Array.from({length:5},()=>Array.from({length:3},randomSymbol))}
+let grid=makeGrid();render(grid);
+function update(){document.getElementById('credit').textContent=money(credit);document.getElementById('bet').textContent=money(bet);document.getElementById('minus').disabled=ib<=0;document.getElementById('plus').disabled=ib>=APUESTAS.length-1}
+function evaluate(g){
+ let win=0, hits=[];
+ // Pay consecutive matching symbols across reels, using any row on each reel.
+ const candidates=['🃏','👑','🎸','🎳','👠','💎','🔴'];
+ for(const sym of candidates){
+  let count=0, chosen=[];
+  for(let c=0;c<5;c++){let row=g[c].findIndex(x=>x===sym);if(row<0)break;count++;chosen.push([c,row]);}
+  if(count>=3){const mult=({3:.5,4:2,5:10})[count]||0;win+=Math.round(bet*mult*(values[sym]/80));chosen.forEach(([c,r])=>hits.push(c+','+r));}
+ }
+ // Small random bonus chance keeps the demo lively.
+ if(Math.random()<.025)win+=bet*5;
+ return {win,hits:[...new Set(hits)]};
+}
+function spin(){
+ if(spinning)return;
+ if(credit<bet){document.getElementById('message').textContent='Saldo insuficiente. Reiniciá la demo recargando la página.';stopAuto();return}
+ spinning=true;credit-=bet;update();document.getElementById('spin').disabled=true;
+ document.getElementById('message').textContent='Girando...';
+ const duration=fast?450:1050, start=Date.now();
+ const anim=setInterval(()=>render(makeGrid()),fast?65:90);
+ setTimeout(()=>{
+  clearInterval(anim);grid=makeGrid();const result=evaluate(grid);render(grid,result.hits);
+  credit+=result.win;update();spinning=false;document.getElementById('spin').disabled=false;
+  document.getElementById('message').textContent=result.win>0?'¡GANASTE '+money(result.win)+'!':'¡Probá otra vez!';
+  if(autoOn&&credit>=bet)setTimeout(spin,fast?250:650);else if(autoOn)stopAuto();
+ },duration);
+}
+function marcar(id,activo,txtOn,txtOff){const b=document.getElementById(id);b.classList.toggle('on',activo);if(!b.querySelector('img'))b.textContent=activo?txtOn:txtOff}
+function stopAuto(){autoOn=false;marcar('auto',false,'Ⅱ','⟳')}
+document.getElementById('spin').onclick=spin;
+document.getElementById('minus').onclick=()=>{ib=Math.max(0,ib-1);bet=APUESTAS[ib];update()};
+document.getElementById('plus').onclick=()=>{ib=Math.min(APUESTAS.length-1,ib+1);bet=APUESTAS[ib];update()};
+document.getElementById('fast').onclick=()=>{fast=!fast;marcar('fast',fast,'»»','»»')};
+document.getElementById('auto').onclick=()=>{if(autoOn){stopAuto();return}autoOn=true;marcar('auto',true,'Ⅱ','⟳');spin()};
+document.getElementById('info').onclick=()=>showPanel('Tabla de pagos','Demo inspirada en una máquina tragamonedas clásica. Los premios son ficticios y se calculan dentro del navegador.');
+document.getElementById('menu').onclick=()=>showPanel('Menú de demostración','Saldo ficticio: '+money(credit)+'. Para reiniciar la demo, recargá la página.');
+let sonido=true;document.getElementById('sound').onclick=()=>{sonido=!sonido;const b=document.getElementById('sound');b.classList.toggle('off',!sonido);if(!b.querySelector('img'))b.textContent=sonido?'🔊':'🔇'};
+function showPanel(title,txt){document.getElementById('panelTitle').textContent=title;document.getElementById('panelText').textContent=txt;document.getElementById('overlay').style.display='flex'}
+document.getElementById('close').onclick=()=>document.getElementById('overlay').style.display='none';
+update();
+</script>
+</body>
+  </html>
