@@ -317,22 +317,60 @@
       </div>
 
       <div class="juegos">
-        <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mando"/></svg>Primer juego</h2>
-        <i></i>
-        <article class="juego">
-          <div class="juego-img">
-            <!-- Imagen del juego: assets/file_00000000fe48820eb7973fdadd99960a.png; si no carga se muestra el 🐼 -->
-            <span class="respaldo" aria-hidden="true" style="display:none">🐼</span>
-            <img src="assets/file_00000000fe48820eb7973fdadd99960a.png" alt="Panda Fortune" onerror="this.previousElementSibling.style.display='grid';this.remove()">
-          </div>
-          <div class="juego-info">
-            <strong>Panda Fortune</strong>
-            <span class="estado"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rayo"/></svg>En proceso</span>
-            <a class="boton-juego" href="panda.html">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>Abrir juego
-            </a>
-          </div>
-        </article>
+  <h2>
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+      <use href="#i-mando"/>
+    </svg>
+    Juegos
+  </h2>
+  <i></i>
+
+  <article class="juego">
+    <div class="juego-img">
+      <span class="respaldo" aria-hidden="true" style="display:none">🐼</span>
+      <img
+        src="assets/file_00000000fe48820eb7973fdadd99960a.png"
+        alt="Panda Fortune"
+        onerror="this.previousElementSibling.style.display='grid';this.remove()"
+      >
+    </div>
+    <div class="juego-info">
+      <strong>Panda Fortune</strong>
+      <span class="estado">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-rayo"/>
+        </svg>
+        En proceso
+      </span>
+      <a class="boton-juego" href="panda.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-play"/>
+        </svg>
+        Abrir juego
+      </a>
+    </div>
+  </article>
+
+  <article class="juego" style="margin-top:16px">
+    <div class="juego-img">
+      <span class="respaldo" aria-hidden="true">🃏</span>
+    </div>
+    <div class="juego-info">
+      <strong>Joker's Jewels</strong>
+      <span class="estado">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-rayo"/>
+        </svg>
+        El que te hace ganar mas
+      </span>
+      <a class="boton-juego" href="joker.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-play"/>
+        </svg>
+        Abrir juego
+      </a>
+    </div>
+  </article>
       </div>
 
       <button type="button" class="accion" data-ir="cuenta">
