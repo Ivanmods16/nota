@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Joker's Jewels — Demo</title>
+<title>Joker's Jewels</title>
 <style>
 :root{--purple:#27003e;--deep:#130020;--pink:#ff36d2;--gold:#ffd52a;--line:#e7a6ff}
 *{box-sizing:border-box}body{margin:0;background:#050208;color:#fff;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;min-height:100vh}
@@ -58,13 +58,13 @@ button:active{transform:scale(.96)}button:disabled{opacity:.5}
   <button class="circle spin" id="spin" aria-label="Girar">⟳</button>
   <button class="circle" id="plus" aria-label="Subir apuesta">+</button>
  </div>
- <div class="message" id="message">Demo gratuita · Saldo ficticio en guaraníes</div>
+ <div class="message" id="message">Apuesta y gana</div>
  <div class="bottom-nav">
   <button class="nav" id="info">ⓘ</button><button class="nav" id="auto">⟳</button><button class="nav" id="fast">»»</button><button class="nav" id="sound">🔊</button><button class="nav" id="menu">☰</button>
  </div>
  <div class="stats"><span>SALDO <b id="credit">₲ 1.000.000</b></span><span>APUESTA <b id="bet">₲ 2.000</b></span></div>
  <div class="foot">JOKER'S JEWELS · JUEGO DE PRUEBA</div>
- <div class="overlay" id="overlay"><div class="panel"><h2 id="panelTitle">Información</h2><p id="panelText">Juego de demostración. El saldo es ficticio y no tiene valor monetario.</p><button class="circle" id="close">OK</button></div></div>
+ <div class="overlay" id="overlay"><div class="panel"><h2 id="panelTitle">Información</h2><p id="panelText">Juego que paga mas.</p><button class="circle" id="close">OK</button></div></div>
 </main>
 <script>
 const symbols=['🃏','👑','🎸','🎳','👠','💎','🔴'];
@@ -130,7 +130,7 @@ function evaluate(g){
   for(let c=0;c<5;c++){let row=g[c].findIndex(x=>x===sym);if(row<0)break;count++;chosen.push([c,row]);}
   if(count>=3){const mult=({3:.5,4:2,5:10})[count]||0;win+=Math.round(bet*mult*(values[sym]/80));chosen.forEach(([c,r])=>hits.push(c+','+r));}
  }
- // Small random bonus chance keeps the demo lively.
+ // Small random bonus chance 
  if(Math.random()<.025)win+=bet*5;
  return {win,hits:[...new Set(hits)]};
 }
