@@ -27,7 +27,6 @@ button:active{transform:scale(.96)}button:disabled{opacity:.5}
 .foot{text-align:center;font-size:10px;color:#c8a8d3;letter-spacing:1px;margin-top:6px}
 .overlay{position:absolute;inset:0;background:#08000ddd;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.panel{width:100%;background:linear-gradient(#571176,#200034);border:2px solid #e4a1ff;border-radius:16px;padding:20px;text-align:center;box-shadow:0 0 30px #e95dff66}.panel h2{color:var(--gold);margin-top:0}.panel button{margin-top:12px}
 @media(max-height:760px){.reels{height:220px}.bottom-nav{margin-top:10px}.spin{width:94px;height:94px;font-size:54px}}
-
 .brand img{display:block;margin:0 auto;max-width:100%;max-height:96px;object-fit:contain}
 .conimg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .conimg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
@@ -58,109 +57,111 @@ button:active{transform:scale(.96)}button:disabled{opacity:.5}
   <button class="circle spin" id="spin" aria-label="Girar">⟳</button>
   <button class="circle" id="plus" aria-label="Subir apuesta">+</button>
  </div>
- <div class="message" id="message">Apuesta y gana</div>
+ <div class="message" id="message">Iniciando sesión...</div>
  <div class="bottom-nav">
   <button class="nav" id="info">ⓘ</button><button class="nav" id="auto">⟳</button><button class="nav" id="fast">»»</button><button class="nav" id="sound">🔊</button><button class="nav" id="menu">☰</button>
  </div>
- <div class="stats"><span>SALDO <b id="credit">₲ 1.000.000</b></span><span>APUESTA <b id="bet">₲ 2.000</b></span></div>
+ <div class="stats"><span>SALDO <b id="credit">₲ 0</b></span><span>APUESTA <b id="bet">₲ 2.000</b></span></div>
  <div class="foot">JOKER'S JEWELS</div>
  <div class="overlay" id="overlay"><div class="panel"><h2 id="panelTitle">Información</h2><p id="panelText">Juego que paga mas.</p><button class="circle" id="close">OK</button></div></div>
 </main>
-<script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import { getDatabase, ref, runTransaction, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+import { firebaseConfig } from './firebase-config.js';
+
 const symbols=['🃏','👑','🎸','🎳','👠','💎','🔴'];
 const values={'🃏':2000,'👑':500,'🎸':400,'🎳':400,'👠':80,'💎':80,'🔴':16};
-
-// ====== IMÁGENES ======
-// Todas están dentro de la carpeta jockerimg/. Si alguna falta, se usa el emoji/texto de siempre.
 const CARPETA='jockerimg/';
-const IMG={
-  '🃏':CARPETA+'joker.png',
-  '👑':CARPETA+'gold_bell.png',      // campana dorada (en vez de corona)
-  '🎸':CARPETA+'lute.png',
-  '🎳':CARPETA+'bowling_pins.png',   // revisá que el archivo tenga la extensión .png
-  '👠':CARPETA+'pink_boots.png',
-  '💎':CARPETA+'cyan_diamond.png',
-  '🔴':CARPETA+'red_gem.png'
-};
+const IMG={'🃏':CARPETA+'joker.png','👑':CARPETA+'gold_bell.png','🎸':CARPETA+'lute.png','🎳':CARPETA+'bowling_pins.png','👠':CARPETA+'pink_boots.png','💎':CARPETA+'cyan_diamond.png','🔴':CARPETA+'red_gem.png'};
 const fallaron=new Set();
 function simbolo(s){
   if(!IMG[s]||fallaron.has(s))return document.createTextNode(s);
-  const img=new Image();
-  img.src=IMG[s];img.alt=s;img.draggable=false;img.decoding='sync';
-  img.onerror=()=>{fallaron.add(s);img.replaceWith(document.createTextNode(s))};
-  return img;
+  const img=new Image();img.src=IMG[s];img.alt=s;img.draggable=false;img.decoding='sync';
+  img.onerror=()=>{fallaron.add(s);img.replaceWith(document.createTextNode(s))};return img;
 }
 Object.keys(IMG).forEach(s=>{const p=new Image();p.onerror=()=>fallaron.add(s);p.src=IMG[s]});
 document.querySelectorAll('.pay .sym').forEach(el=>{const s=el.textContent.trim();el.replaceChildren(simbolo(s))});
-// Botones y logo: reemplazan el texto solo si la imagen carga
-function botonImg(id,archivo){
-  const b=document.getElementById(id);if(!b)return;
-  const img=new Image();img.alt='';img.draggable=false;
-  img.onload=()=>{b.classList.add('conimg');b.replaceChildren(img)};
-  img.src=CARPETA+archivo;
-}
-botonImg('spin','button_spin.png');
-botonImg('auto','button_auto.png');
-botonImg('fast','button_fast.png');
-botonImg('info','button_info.png');
-botonImg('menu','button_menu.png');
-botonImg('sound','button_sound.png');
-botonImg('close','button_close.png');
-(function(){
-  const h=document.querySelector('.brand');const img=new Image();img.alt="Joker's Jewels";
-  img.onload=()=>h.replaceChildren(img);img.src=CARPETA+'game_logo.png';
-})();
+function botonImg(id,archivo){const b=document.getElementById(id);if(!b)return;const img=new Image();img.alt='';img.draggable=false;img.onload=()=>{b.classList.add('conimg');b.replaceChildren(img)};img.src=CARPETA+archivo}
+botonImg('spin','button_spin.png');botonImg('auto','button_auto.png');botonImg('fast','button_fast.png');botonImg('info','button_info.png');botonImg('menu','button_menu.png');botonImg('sound','button_sound.png');botonImg('close','button_close.png');
+(()=>{const h=document.querySelector('.brand');const img=new Image();img.alt="Joker's Jewels";img.onload=()=>h.replaceChildren(img);img.src=CARPETA+'game_logo.png'})();
 
-
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
 const reelsEl=document.getElementById('reels');
 const APUESTAS=[1000,2000,5000,10000,20000,50000,100000];
-let credit=1000000, ib=1, bet=APUESTAS[ib], spinning=false, autoOn=false, fast=false;
+let credit=0,ib=1,bet=APUESTAS[ib],spinning=false,autoOn=false,fast=false;
+let currentUser=null,balanceReady=false,stopBalanceListener=null;
 const money=n=>'₲ '+new Intl.NumberFormat('es-PY').format(Math.round(n));
-function randomSymbol(){const r=Math.random();return r<.12?'🃏':symbols[Math.floor(Math.random()*symbols.length)];}
+function randomSymbol(){const r=Math.random();return r<.12?'🃏':symbols[Math.floor(Math.random()*symbols.length)]}
 function render(grid,highlight=[]){reelsEl.innerHTML='';for(let c=0;c<5;c++){const reel=document.createElement('div');reel.className='reel';for(let r=0;r<3;r++){const cell=document.createElement('div');cell.className='symbol'+(highlight.includes(c+','+r)?' win':'');cell.appendChild(simbolo(grid[c][r]));reel.appendChild(cell)}reelsEl.appendChild(reel)}}
 function makeGrid(){return Array.from({length:5},()=>Array.from({length:3},randomSymbol))}
 let grid=makeGrid();render(grid);
-function update(){document.getElementById('credit').textContent=money(credit);document.getElementById('bet').textContent=money(bet);document.getElementById('minus').disabled=ib<=0;document.getElementById('plus').disabled=ib>=APUESTAS.length-1}
+function update(){document.getElementById('credit').textContent=money(credit);document.getElementById('bet').textContent=money(bet);document.getElementById('minus').disabled=ib<=0||spinning;document.getElementById('plus').disabled=ib>=APUESTAS.length-1||spinning;document.getElementById('spin').disabled=spinning||!balanceReady||credit<bet}
 function evaluate(g){
- let win=0, hits=[];
- // Pay consecutive matching symbols across reels, using any row on each reel.
- const candidates=['🃏','👑','🎸','🎳','👠','💎','🔴'];
- for(const sym of candidates){
-  let count=0, chosen=[];
-  for(let c=0;c<5;c++){let row=g[c].findIndex(x=>x===sym);if(row<0)break;count++;chosen.push([c,row]);}
-  if(count>=3){const mult=({3:.5,4:2,5:10})[count]||0;win+=Math.round(bet*mult*(values[sym]/80));chosen.forEach(([c,r])=>hits.push(c+','+r));}
- }
- // Small random bonus chance 
+ let win=0,hits=[];
+ for(const sym of symbols){let count=0,chosen=[];for(let c=0;c<5;c++){let row=g[c].findIndex(x=>x===sym);if(row<0)break;count++;chosen.push([c,row])}if(count>=3){const mult=({3:.5,4:2,5:10})[count]||0;win+=Math.round(bet*mult*(values[sym]/80));chosen.forEach(([c,r])=>hits.push(c+','+r))}}
  if(Math.random()<.025)win+=bet*5;
  return {win,hits:[...new Set(hits)]};
 }
-function spin(){
- if(spinning)return;
- if(credit<bet){document.getElementById('message').textContent='Saldo insuficiente. Reiniciá la demo recargando la página.';stopAuto();return}
- spinning=true;credit-=bet;update();document.getElementById('spin').disabled=true;
- document.getElementById('message').textContent='Girando...';
- const duration=fast?450:1050, start=Date.now();
- const anim=setInterval(()=>render(makeGrid()),fast?65:90);
- setTimeout(()=>{
-  clearInterval(anim);grid=makeGrid();const result=evaluate(grid);render(grid,result.hits);
-  credit+=result.win;update();spinning=false;document.getElementById('spin').disabled=false;
-  document.getElementById('message').textContent=result.win>0?'¡GANASTE '+money(result.win)+'!':'¡Probá otra vez!';
-  if(autoOn&&credit>=bet)setTimeout(spin,fast?250:650);else if(autoOn)stopAuto();
+async function syncBalance(delta){
+ if(!currentUser)return {committed:false,balance:credit};
+ const saldoRef=ref(db,`blackcasino/usuarios/${currentUser.uid}/saldo`);
+ const result=await runTransaction(saldoRef,saldoActual=>{
+   if(!Number.isSafeInteger(saldoActual)||saldoActual<0)return;
+   const nuevoSaldo=saldoActual+delta;
+   if(!Number.isSafeInteger(nuevoSaldo)||nuevoSaldo<0)return;
+   return nuevoSaldo;
+ });
+ return {committed:result.committed,balance:result.snapshot.val()};
+}
+function stopAuto(){autoOn=false;marcar('auto',false,'Ⅱ','⟳')}
+async function spin(){
+ if(spinning||!currentUser||!balanceReady)return;
+ if(credit<bet){document.getElementById('message').textContent='Saldo insuficiente. Esperá a que el administrador acredite.';stopAuto();return}
+ spinning=true;credit-=bet;update();document.getElementById('message').textContent='Girando...';
+ const duration=fast?450:1050;const anim=setInterval(()=>render(makeGrid()),fast?65:90);
+ setTimeout(async()=>{
+   clearInterval(anim);grid=makeGrid();const result=evaluate(grid);render(grid,result.hits);
+   const delta=-bet+result.win;
+   document.getElementById('message').textContent=result.win>0?'¡GANASTE '+money(result.win)+'!':'¡Probá otra vez!';
+   try{
+     const sync=await syncBalance(delta);
+     if(!sync.committed){credit=Number.isSafeInteger(sync.balance)?sync.balance:credit-delta;document.getElementById('message').textContent='No se pudo actualizar el saldo. La jugada no se guardó.';}
+     else credit=sync.balance;
+   }catch(error){
+     console.error('No se pudo sincronizar el saldo de Joker’s Jewels.',error);
+     document.getElementById('message').textContent='Error al guardar el saldo. Revisá tu conexión e intentá de nuevo.';
+   }
+   spinning=false;update();
+   if(autoOn&&credit>=bet)setTimeout(spin,fast?250:650);else if(autoOn)stopAuto();
  },duration);
 }
 function marcar(id,activo,txtOn,txtOff){const b=document.getElementById(id);b.classList.toggle('on',activo);if(!b.querySelector('img'))b.textContent=activo?txtOn:txtOff}
-function stopAuto(){autoOn=false;marcar('auto',false,'Ⅱ','⟳')}
 document.getElementById('spin').onclick=spin;
-document.getElementById('minus').onclick=()=>{ib=Math.max(0,ib-1);bet=APUESTAS[ib];update()};
-document.getElementById('plus').onclick=()=>{ib=Math.min(APUESTAS.length-1,ib+1);bet=APUESTAS[ib];update()};
+document.getElementById('minus').onclick=()=>{if(spinning)return;ib=Math.max(0,ib-1);bet=APUESTAS[ib];update()};
+document.getElementById('plus').onclick=()=>{if(spinning)return;ib=Math.min(APUESTAS.length-1,ib+1);bet=APUESTAS[ib];update()};
 document.getElementById('fast').onclick=()=>{fast=!fast;marcar('fast',fast,'»»','»»')};
 document.getElementById('auto').onclick=()=>{if(autoOn){stopAuto();return}autoOn=true;marcar('auto',true,'Ⅱ','⟳');spin()};
-document.getElementById('info').onclick=()=>showPanel('Tabla de pagos','inspirada en una máquina tragamonedas clásica.');
-document.getElementById('menu').onclick=()=>showPanel('Menú de demostración','Saldo: '+money(credit)+'. Para reiniciar, recargá la página.');
+document.getElementById('info').onclick=()=>showPanel('Tabla de pagos','Inspirada en una máquina tragamonedas clásica.');
+document.getElementById('menu').onclick=()=>showPanel('Menú de demostración','Saldo: '+money(credit)+'. El saldo lo administra el administrador.');
 let sonido=true;document.getElementById('sound').onclick=()=>{sonido=!sonido;const b=document.getElementById('sound');b.classList.toggle('off',!sonido);if(!b.querySelector('img'))b.textContent=sonido?'🔊':'🔇'};
 function showPanel(title,txt){document.getElementById('panelTitle').textContent=title;document.getElementById('panelText').textContent=txt;document.getElementById('overlay').style.display='flex'}
 document.getElementById('close').onclick=()=>document.getElementById('overlay').style.display='none';
-update();
+onAuthStateChanged(auth,user=>{
+ if(stopBalanceListener){stopBalanceListener();stopBalanceListener=null}
+ currentUser=user;balanceReady=false;update();
+ if(!user){document.getElementById('message').textContent='Iniciá sesión para jugar.';location.replace('index.html');return}
+ document.getElementById('message').textContent='Cargando saldo...';
+ stopBalanceListener=onValue(ref(db,`blackcasino/usuarios/${user.uid}`),snapshot=>{
+   const perfil=snapshot.val();
+   if(!perfil){balanceReady=false;document.getElementById('message').textContent='No se encontró tu perfil. Volvé a iniciar sesión.';update();return}
+   if(perfil.bloqueado){location.replace('index.html');return}
+   if(Number.isSafeInteger(perfil.saldo)&&perfil.saldo>=0){if(!spinning)credit=perfil.saldo;balanceReady=true;update();if(!spinning&&document.getElementById('message').textContent==='Cargando saldo...')document.getElementById('message').textContent='¡Saldo listo! Buena suerte.'}
+ },error=>{console.error('No se pudo cargar el saldo.',error);balanceReady=false;document.getElementById('message').textContent='No se pudo cargar el saldo. Revisá tu conexión.';update()});
+});
 </script>
 </body>
-  </html>
+</html>
