@@ -63,7 +63,7 @@ button:active{transform:scale(.96)}button:disabled{opacity:.5}
   <button class="nav" id="info">ⓘ</button><button class="nav" id="auto">⟳</button><button class="nav" id="fast">»»</button><button class="nav" id="sound">🔊</button><button class="nav" id="menu">☰</button>
  </div>
  <div class="stats"><span>SALDO <b id="credit">₲ 1.000.000</b></span><span>APUESTA <b id="bet">₲ 2.000</b></span></div>
- <div class="foot">JOKER'S JEWELS · JUEGO DE PRUEBA</div>
+ <div class="foot">JOKER'S JEWELS</div>
  <div class="overlay" id="overlay"><div class="panel"><h2 id="panelTitle">Información</h2><p id="panelText">Juego que paga mas.</p><button class="circle" id="close">OK</button></div></div>
 </main>
 <script>
@@ -155,8 +155,8 @@ document.getElementById('minus').onclick=()=>{ib=Math.max(0,ib-1);bet=APUESTAS[i
 document.getElementById('plus').onclick=()=>{ib=Math.min(APUESTAS.length-1,ib+1);bet=APUESTAS[ib];update()};
 document.getElementById('fast').onclick=()=>{fast=!fast;marcar('fast',fast,'»»','»»')};
 document.getElementById('auto').onclick=()=>{if(autoOn){stopAuto();return}autoOn=true;marcar('auto',true,'Ⅱ','⟳');spin()};
-document.getElementById('info').onclick=()=>showPanel('Tabla de pagos','Demo inspirada en una máquina tragamonedas clásica. Los premios son ficticios y se calculan dentro del navegador.');
-document.getElementById('menu').onclick=()=>showPanel('Menú de demostración','Saldo ficticio: '+money(credit)+'. Para reiniciar la demo, recargá la página.');
+document.getElementById('info').onclick=()=>showPanel('Tabla de pagos','inspirada en una máquina tragamonedas clásica.');
+document.getElementById('menu').onclick=()=>showPanel('Menú de demostración','Saldo: '+money(credit)+'. Para reiniciar, recargá la página.');
 let sonido=true;document.getElementById('sound').onclick=()=>{sonido=!sonido;const b=document.getElementById('sound');b.classList.toggle('off',!sonido);if(!b.querySelector('img'))b.textContent=sonido?'🔊':'🔇'};
 function showPanel(title,txt){document.getElementById('panelTitle').textContent=title;document.getElementById('panelText').textContent=txt;document.getElementById('overlay').style.display='flex'}
 document.getElementById('close').onclick=()=>document.getElementById('overlay').style.display='none';
